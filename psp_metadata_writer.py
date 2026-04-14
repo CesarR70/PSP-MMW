@@ -1,4 +1,4 @@
-#!/usr/local/bin/python3
+#!/usr/bin/env python3
 """
 PSP Media Metadata Writer
 A tool to write metadata to MP4 videos for optimal PSP viewing experience.
@@ -18,6 +18,11 @@ class PSPMetadataWriter:
     """Main class for handling PSP video metadata writing."""
     
     def __init__(self):
+        # Check if using system Python3
+        if not self._check_python3():
+            print("Warning: Not using system Python3 from PATH.")
+            print("Please run with: python3 psp-metadata-writer.py")
+        
         self.ffmpeg_available = self._check_ffmpeg()
         if not self.ffmpeg_available:
             print("Error: FFmpeg is not installed or not available in PATH.")
@@ -25,6 +30,22 @@ class PSPMetadataWriter:
             print("  macOS: brew install ffmpeg")
             print("  Linux: sudo apt-get install ffmpeg")
             sys.exit(1)
+
+    def _check_python3(self) -> bool:
+        """Check if using system Python3 from PATH."""
+        try:
+            result = subprocess.run(['which', 'python3'], capture_output=True, text=True)
+            python3_path = result.stdout.strip()
+            # Check if python3 is in /usr/bin or /usr/local/bin (system Python)
+            if python3_path and ('/usr/bin/python3' in python3_path or '/usr/local/bin/python3' in python3_path):
+                print(f"✓ Using system Python3: {python3_path}")
+                return True
+            elif python3_path:
+                print(f"✓ Python3 found: {python3_path}")
+                return True
+            return False
+        except Exception:
+            return False
     
     def _check_ffmpeg(self) -> bool:
         """Check if FFmpeg is available in the system."""
